@@ -1,0 +1,27 @@
+node_modules/
+.DS_Store
+*.log
+
+# Security redline: never commit login storage states, cookies, or tokens
+auth/*
+!auth/.gitkeep
+*.storageState.json
+.env
+.env.*
+
+# Rendered and generated output
+out/
+transcript/
+publish/
+voice/
+.cache/
+colab/*.zip
+colab/tts-job.json
+video/.remotion/
+video/public/audio/tts/
+video/public/audio/sfx/
+video/public/audio/bgm/
+video/public/recordings/*
+!video/public/recordings/.gitkeep
+video/public/broll/*
+!video/public/broll/.gitkeep

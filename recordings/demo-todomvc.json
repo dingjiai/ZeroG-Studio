@@ -1,0 +1,31 @@
+{
+  "url": "https://demo.playwright.dev/todomvc",
+  "steps": [
+    { "action": "wait", "ms": 400 },
+    {
+      "action": "type",
+      "selector": ".new-todo",
+      "text": "1. 开启 4K Retina 二倍视网膜超清采集",
+      "delay": 45,
+      "zoom": 1.65,
+      "pauseAfter": 200
+    },
+    { "action": "keyboard", "key": "Enter", "pauseAfter": 350 },
+    {
+      "action": "type",
+      "selector": ".new-todo",
+      "text": "2. 鼠标轨迹分离 + Remotion 矢量无损放大",
+      "delay": 45,
+      "pauseAfter": 250
+    },
+    { "action": "keyboard", "key": "Enter", "pauseAfter": 450 },
+    {
+      "action": "click",
+      "selector": ".todo-list li:first-child .toggle",
+      "zoom": 2.0,
+      "zoomHoldMs": 900,
+      "pauseAfter": 500
+    },
+    { "action": "wait", "ms": 700 }
+  ]
+}
