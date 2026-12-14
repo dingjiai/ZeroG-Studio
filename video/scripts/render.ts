@@ -1,8 +1,13 @@
 /**
- * Renders episodes with one bundle and one browser: `pnpm render [ep1 …] [--concurrency 4]` →
- * `../out/raw/<ep>.mp4`, every episode when none is named. `--covers` renders the cover stills
- * instead: `../out/covers/<ep>-<ratio>.png`, plus `all-<ratio>.png` for the compilation.
- * Then `pnpm finalize` makes the upload files.
+ * Renders episodes with one bundle and one GPU-accelerated headless browser:
+ *   pnpm render [ep1 …] [--draft | --1080p | --2k | --4k] [--concurrency 4]
+ *
+ * Tiers:
+ *   --draft  : Fast preview (1920×1080, JPEG Q90 frames, CRF 20 — ~3-4x faster for iteration)
+ *   default  : Studio Master 2K (2560×1440, lossless PNG frames, CRF 14, BT.709)
+ *   --4k     : Ultra Master 4K (3840×2160, lossless PNG frames, CRF 14, BT.709)
+ *   --1080p  : Standard Master 1080p (1920×1080, lossless PNG frames, CRF 14, BT.709)
+ *   --covers : Renders cover stills to `../out/covers/<ep>-<ratio>.png`
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -24,19 +29,23 @@ const flag = (name: string) => {
 }
 const concurrency = Number(flag('--concurrency') ?? 4)
 const scaleArg = flag('--scale')
-// Default to 4/3 (2560×1440 native 2K QHD) for crisp UI text & high-bitrate platform streaming;
-// pass `--1080p` for 1920×1080 or `--4k` for 3840×2160.
-const renderScale = args.includes('--4k')
-  ? 2
-  : args.includes('--1080p')
-    ? 1
-    : scaleArg
-      ? Number(scaleArg)
-      : 4 / 3
+const isDraft = args.includes('--draft')
+const renderScale = isDraft
+  ? 1
+  : args.includes('--4k')
+    ? 2
+    : args.includes('--1080p')
+      ? 1
+      : scaleArg
+        ? Number(scaleArg)
+        : 4 / 3
 const covers = args.includes('--covers')
 const named = args.filter((arg, i) => !arg.startsWith('--') && args[i - 1] !== '--concurrency' && args[i - 1] !== '--scale')
 
-/** Fail before bundling when a file the compositions load is missing, instead of mid-render. */
+const chromiumOptions = {
+  gl: (process.platform === 'win32' ? 'angle' : undefined) as 'angle' | undefined,
+}
+
 const checkAssets = (picked: typeof episodes) => {
   const needed = new Map<string, string>()
   let lines = 0
@@ -50,10 +59,13 @@ const checkAssets = (picked: typeof episodes) => {
       }
     for (const { track } of episode.music ?? []) needed.set(TRACKS[track].file, 'run `pnpm sfx`, or add the track file')
   }
-  for (const name of ['click', 'pop', 'whoosh', 'chime']) needed.set(`audio/sfx/${name}.wav`, 'run `pnpm sfx`')
+  for (const name of ['click', 'key', 'pop', 'whoosh', 'chime']) needed.set(`audio/sfx/${name}.wav`, 'run `pnpm sfx`')
   const missing = [...needed].filter(([file]) => !fs.existsSync(path.join(PUBLIC, file)))
   if (missing.length) throw new Error(`missing files in public/:\n${missing.map(([file, fix]) => `  ${file} (${fix})`).join('\n')}`)
-  if (silent) console.warn(`${silent} of ${lines} lines have no narration yet; they render silent and are timed by reading speed. Run \`pnpm tts\` first for a voiced render.`)
+  if (silent)
+    console.warn(
+      `${silent} of ${lines} lines have no narration yet; they render silent and are timed by reading speed. Run \`pnpm tts\` first for a voiced render.`,
+    )
 }
 
 const logProgress = (name: string) => {
@@ -66,15 +78,20 @@ const logProgress = (name: string) => {
 }
 
 async function main() {
+  if (!episodes.length) {
+    console.log('No episodes registered yet. Scaffold your first episode with: pnpm new ep1 "视频标题"')
+    return
+  }
   const unknown = named.filter(id => !(covers && id === 'all') && !episodes.some(e => e.id === id))
   if (unknown.length) throw new Error(`unknown episodes: ${unknown.join(', ')}`)
   if (!Number.isInteger(concurrency) || concurrency < 1) throw new Error('--concurrency takes a positive integer')
   const picked = episodes.filter(e => !named.length || named.includes(e.id))
   if (!covers) checkAssets(picked)
 
-  console.log('bundling…')
+  const tierLabel = isDraft ? 'DRAFT (1080p fast)' : renderScale === 2 ? 'MASTER 4K (3840x2160)' : renderScale === 1 ? 'MASTER 1080p' : 'MASTER 2K (2560x1440)'
+  console.log(`bundling [${tierLabel}]…`)
   const serveUrl = await bundle({ entryPoint: path.join(ROOT, 'src/index.ts'), webpackOverride, publicDir: PUBLIC })
-  const browser = await openBrowser('chrome')
+  const browser = await openBrowser('chrome', { chromiumOptions })
   try {
     if (covers) {
       const wanted = new Set([...picked.map(e => e.id.toUpperCase()), ...(!named.length || named.includes('all') ? ['ALL'] : [])])
@@ -83,7 +100,7 @@ async function main() {
       for (const composition of stills) {
         const [, episode, ratio] = composition.id.split('-')
         const output = path.join(OUT, 'covers', `${episode.toLowerCase()}-${ratio}.png`)
-        await renderStill({ serveUrl, composition, frame: 0, output, puppeteerInstance: browser })
+        await renderStill({ serveUrl, composition, frame: 0, scale: renderScale, output, puppeteerInstance: browser })
         console.log(output)
       }
       return
@@ -97,16 +114,18 @@ async function main() {
         composition,
         outputLocation,
         puppeteerInstance: browser,
+        chromiumOptions,
         codec: 'h264',
-        crf: 14,
+        crf: isDraft ? 20 : 14,
         scale: renderScale,
-        imageFormat: 'png',
+        imageFormat: isDraft ? 'jpeg' : 'png',
+        jpegQuality: isDraft ? 90 : undefined,
         pixelFormat: 'yuv420p',
         colorSpace: 'bt709',
         audioBitrate: '320k',
         enforceAudioTrack: true,
         concurrency,
-        timeoutInMilliseconds: 120_000,
+        timeoutInMilliseconds: 180_000,
         onProgress: logProgress(episode.id),
       })
       console.log(outputLocation)

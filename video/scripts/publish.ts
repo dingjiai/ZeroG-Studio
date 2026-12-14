@@ -82,6 +82,10 @@ const kitMarkdown = ({ heading, note, kit, pinned, tracks, covers }: { heading: 
 }
 
 async function main() {
+  if (!episodes.length) {
+    console.log('No episodes registered yet.')
+    return
+  }
   await fs.mkdir(OUT, { recursive: true })
   if (placeholders.length) console.warn(`kits.ts still has ${placeholders.length} example.com links; replace them before uploading`)
   for (const episode of episodes) {

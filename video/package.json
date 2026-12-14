@@ -1,6 +1,6 @@
 {
   "name": "zerog-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "description": "ZeroG-Studio: Zero-API-bill 4K Retina web-recording & Remotion 2K/4K tutorial studio powered by your Google subscription",
@@ -10,17 +10,22 @@
   },
   "scripts": {
     "studio": "remotion studio",
+    "new": "tsx scripts/new-episode.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "postinstall": "tsx scripts/sfx.ts",
     "sfx": "tsx scripts/sfx.ts",
     "login": "tsx scripts/login.ts",
     "record": "tsx scripts/record.ts",
+    "broll:import": "tsx scripts/broll.ts",
     "tts": "tsx scripts/tts.ts",
+    "tts:clone": "tsx scripts/tts-clone.ts",
     "colab:export": "tsx scripts/colab-sync.ts export",
     "colab:import": "tsx scripts/colab-sync.ts import",
     "timing": "tsx scripts/timing.ts",
     "render": "tsx scripts/render.ts",
+    "render:draft": "tsx scripts/render.ts --draft",
+    "render:4k": "tsx scripts/render.ts --4k",
     "covers": "tsx scripts/render.ts --covers",
     "finalize": "tsx scripts/finalize.ts",
     "compilation": "tsx scripts/compilation.ts",
@@ -28,10 +33,11 @@
     "transcript": "tsx scripts/transcript.ts",
     "publish-kit": "tsx scripts/publish.ts",
     "prompter": "tsx scripts/prompter.ts",
-    "clean:manifests": "node -e \"const fs=require('fs');fs.writeFileSync('src/script/tts-manifest.json','{}\\n');fs.writeFileSync('src/script/recordings-manifest.json','{}\\n');\""
+    "clean:manifests": "node -e \"const fs=require('fs');for(const f of ['tts','recordings','broll'])fs.writeFileSync('src/script/'+f+'-manifest.json','{}\\n');\""
   },
   "dependencies": {
     "@remotion/cli": "4.0.529",
+    "@remotion/google-fonts": "4.0.529",
     "@remotion/media": "4.0.529",
     "@remotion/renderer": "4.0.529",
     "adm-zip": "^0.5.16",

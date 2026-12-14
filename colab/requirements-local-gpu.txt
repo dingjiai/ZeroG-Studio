@@ -1,0 +1,6 @@
+# Optional dependencies for running local NVIDIA GPU voice cloning (`pnpm --dir video tts:clone`)
+# Install PyTorch CUDA first (https://pytorch.org/get-started/locally/), then:
+#   python -m pip install -r colab/requirements-local-gpu.txt
+qwen-tts>=0.0.4
+faster-whisper>=1.1.0
+soundfile>=0.12.1

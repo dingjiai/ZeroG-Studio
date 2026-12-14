@@ -9,7 +9,7 @@ import { chunkCue, type SubtitleCue } from '../lib/captions'
 import { type EpisodeTiming, FPS, type SceneTiming } from '../lib/timeline'
 import { episodeTag } from '../script/episodes'
 import { TRACKS, type TrackId } from '../script/music'
-import { theme } from '../theme'
+import { theme, useStudioFonts } from '../theme'
 
 export type SceneDef = {
   component: FC
@@ -150,6 +150,7 @@ export const Episode: FC<{ timing: EpisodeTiming; registry: Record<string, Scene
   sectionTitles,
   music,
 }) => {
+  useStudioFonts()
   const frame = useCurrentFrame()
   const sections = useMemo(() => sectionMarks(timing, registry, sectionTitles), [timing, registry, sectionTitles])
   const fullscreenRanges = useMemo(() => fullscreenRangesOf(timing, registry), [timing, registry])

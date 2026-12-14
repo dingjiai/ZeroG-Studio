@@ -1,16 +1,12 @@
 import { type EpisodeTiming, timeEpisode } from '../lib/timeline'
-import { ep1Scenes } from '../scenes/ep1'
-import { ep2Scenes } from '../scenes/ep2'
-import { ep3Scenes } from '../scenes/ep3'
+// @zerog-scene-imports
 import { episodes } from '../script/episodes'
 import type { EpisodeScript } from '../script/types'
 import type { MusicCue, SceneDef } from './Episode'
 
-/** Scene components per episode id; add the registry of every new episode here. */
+/** Scene components per episode id; `pnpm new <ep-id> "<title>"` registers new episodes automatically. */
 const registries: Record<string, Record<string, SceneDef>> = {
-  ep1: ep1Scenes,
-  ep2: ep2Scenes,
-  ep3: ep3Scenes,
+  // @zerog-scene-registries
 }
 
 export type EpisodeEntry = {

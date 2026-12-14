@@ -27,6 +27,10 @@ const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--di
 const MIN_CHUNK = 1.2 * FPS
 
 const pickedEpisodes = named.length ? episodes.filter(e => named.includes(e.id)) : episodes
+if (!episodes.length) {
+  console.log('Zero episodes registered yet (clean workspace ready). Run `pnpm new ep1 "标题"` to start.')
+  process.exit(0)
+}
 assert.ok(pickedEpisodes.length > 0, `No matching episodes for: ${named.join(', ')}`)
 const timings = pickedEpisodes.map(timeEpisode)
 const lines = timings.flatMap(t => t.scenes.flatMap(s => s.lines))

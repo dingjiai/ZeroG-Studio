@@ -17,6 +17,7 @@ type ManifestRecord = {
   height: number
   cursor?: CursorKey[]
   camera?: CameraKey[]
+  keyFrames?: number[]
 }
 
 const MANIFEST = recordingsManifestJson as Record<string, ManifestRecord>
@@ -32,7 +33,9 @@ export type RetinaRecordingStageProps = {
   camera?: CameraKey[]
   /** Play subtle click sound effects at each recorded mouse click. */
   clickSfx?: boolean
-  /** Optional `<Spotlight>` / `<Callout>` overlays in 1920×1080 page coordinates. */
+  /** Play tactile mechanical key sounds on recorded typing keystrokes. */
+  keySfx?: boolean
+  /** Optional `<Spotlight>` / `<Callout>` / `<KeyCombo>` overlays in 1920×1080 page coordinates. */
   children?: ReactNode
 }
 
@@ -48,6 +51,7 @@ export const RetinaRecordingStage: FC<RetinaRecordingStageProps> = ({
   fitToScene = true,
   camera: customCamera,
   clickSfx = true,
+  keySfx = true,
   children,
 }) => {
   const scene = useScene()
@@ -93,6 +97,16 @@ export const RetinaRecordingStage: FC<RetinaRecordingStageProps> = ({
     }))
 
   const clickFrames = clickSfx ? cursorKeys.filter(k => k.click).map(k => k.at) : []
+  // Throttle keystrokes to >= 2 frames apart so fast typing sounds crisp without clipping
+  const typingFrames: number[] = []
+  if (keySfx && entry.keyFrames?.length) {
+    for (const rawF of entry.keyFrames) {
+      const sf = scaleFrame(rawF)
+      if (!typingFrames.length || sf - typingFrames[typingFrames.length - 1] >= 2) {
+        typingFrames.push(sf)
+      }
+    }
+  }
 
   if (!fullBleed) {
     return (
@@ -111,7 +125,10 @@ export const RetinaRecordingStage: FC<RetinaRecordingStageProps> = ({
           {cursorKeys.length > 0 && <Cursor keys={cursorKeys} hideAt={scene.duration - 6} />}
         </Stage>
         {clickFrames.map((at, idx) => (
-          <Sfx key={`${at}-${idx}`} at={at} name="click" volume={0.28} />
+          <Sfx key={`c-${at}-${idx}`} at={at} name="click" volume={0.28} />
+        ))}
+        {typingFrames.map((at, idx) => (
+          <Sfx key={`k-${at}-${idx}`} at={at} name="key" volume={0.18} />
         ))}
       </>
     )
@@ -156,7 +173,10 @@ export const RetinaRecordingStage: FC<RetinaRecordingStageProps> = ({
         </div>
       </div>
       {clickFrames.map((at, idx) => (
-        <Sfx key={`${at}-${idx}`} at={at} name="click" volume={0.28} />
+        <Sfx key={`c-${at}-${idx}`} at={at} name="click" volume={0.28} />
+      ))}
+      {typingFrames.map((at, idx) => (
+        <Sfx key={`k-${at}-${idx}`} at={at} name="key" volume={0.18} />
       ))}
     </>
   )

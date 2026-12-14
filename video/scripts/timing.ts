@@ -6,6 +6,10 @@ import { FPS, timeEpisode } from '../src/lib/timeline'
 import { episodes } from '../src/script/episodes'
 
 const only = process.argv.slice(2)
+if (!episodes.length) {
+  console.log('No episodes registered yet. Run `pnpm new ep1 "标题"` first.')
+  process.exit(0)
+}
 const unknown = only.filter(id => !episodes.some(e => e.id === id))
 if (unknown.length) throw new Error(`unknown episodes: ${unknown.join(', ')}; the series has ${episodes.map(e => e.id).join(', ')}`)
 

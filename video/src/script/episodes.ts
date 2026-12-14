@@ -1,9 +1,10 @@
-import { ep1 } from './ep1'
-import { ep2 } from './ep2'
-import { ep3 } from './ep3'
+import type { EpisodeScript } from './types'
+// @zerog-episode-imports
 
-/** The series in playback order; the compilation, transcript and upload kits all follow it. */
-export const episodes = [ep1, ep2, ep3]
+/** The series in playback order; compilation, transcript, and upload kits all follow it. */
+export const episodes: EpisodeScript[] = [
+  // @zerog-episode-list
+]
 
-/** How an episode is labelled on screen and in upload kits: `EP3`, or its badge such as 番外. */
+/** How an episode is labelled on screen and in upload kits: `EP1`, or its custom badge. */
 export const episodeTag = (episode: { number: number; badge?: string }) => episode.badge ?? `EP${episode.number}`

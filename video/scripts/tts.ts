@@ -72,6 +72,10 @@ async function voiceLine(text: string): Promise<Entry> {
 
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true })
+  if (!episodes.length) {
+    console.log('No episodes registered yet. Run `pnpm new ep1 "标题"` first.')
+    return
+  }
   const lines = episodes.flatMap(ep => ep.scenes.flatMap(s => s.lines))
   const ids = new Set<string>()
   for (const line of lines) {
