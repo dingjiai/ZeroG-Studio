@@ -9,14 +9,14 @@ description: ZeroG-Studio 16:9 网页实操教程视频一条龙生产指南（�
 
 ---
 
-## Step 1：接收选题 $\rightarrow$ 脚手架初始化与分镜提案（必停门禁）
+## Step 1（对应铁律第 1~3 步）：用户出题 $\rightarrow$ 强制调用 Gemini 网页版深度调研 $\rightarrow$ 产出分镜等用户拍板（严禁跳步！）
 
-1. 运行一键新集脚手架（自动创建分镜表、录屏定义、台词脚本、场景组件并完成注册）：
-   ```powershell
-   pnpm.cmd --dir video new <ep-id> "<视频标题>"
-   ```
-2. 如需联网核实网页最新界面或产品细节，优先检索或调用 `browser` 子代理打开用户的 **Gemini 网页版**。
-3. 完善 `storyboards/<ep-id>.md`，明确列出：
+1. **【硬性必走】调用用户的 Gemini 网页版（`https://gemini.google.com`）执行调研与策划**：
+   - 收到用户选题后的第一步，必须立即调用 `invoke_subagent`（`TypeName: "browser"`）打开 `https://gemini.google.com`。
+   - **严禁偷懒跳过**：即便本地存在目标项目的源代码或文档，也绝不允许跳过 Gemini 网页版自行闭门编造分镜！
+   - **登录态红线核验**：若页面右上角显示“登录 / Sign in”（未登录用户的 Google 订阅账号），必须立即暂停并通知用户在浏览器面板完成登录，待用户确认后通过 `send_message` 在原标签页继续，**严禁在未登录访客态下提问凑数**。
+   - 向已登录的 Gemini 网页版发送结构化调研提示词：请 Gemini 联网调研同类高完播实操教程节奏，产出 **3 个不同风格的黄金前 5 秒开场 Hook 与标题备选、分幕实操节奏与口语化台词打磨、以及配套的 Google Flow（Veo）片头英文视频 Prompt**。
+2. 汇总 **Gemini 网页版返回的调研结果** 与目标网页真实交互路径，写入 `storyboards/<ep-id>.md`（或运行 `pnpm.cmd --dir video new <ep-id> "<视频标题>"` 初始化），明确列出：
    - 预计时长与母带规格（默认原生 2K `2560×1440` @ 30fps · `-15 LUFS`）
    - 所需登录态（`auth/<site>.json`）与**需要隐私高斯打码的选择器（`blurSelectors`，如右上角个人邮箱、头像、API Key、余额）**
    - 逐场画面类型（`4K Retina 网页录屏` / `Google Flow 片头 B-roll` / `Remotion 动态图文卡片`）、镜头推拉倍数、快捷键提示 `<KeyCombo>` 及逐句口播台词。
